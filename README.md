@@ -4,8 +4,6 @@ QueueLess replaces physical waiting lines with digital tokens. Customers get a t
 
 **Example:** a college office serves certificates. Student A gets Q001, Student B gets Q002. The admin calls Q001 and Student B sees that the queue has moved.
 
-> Live demo: `<add your deployed URL>` · Demo video: `<add link>`
-
 ## Features
 
 **Customer**
@@ -117,7 +115,7 @@ Run unit tests: `cd backend && npm test`.
 ### Deployment (suggested)
 Backend on Render (set the env vars from `.env.example`, `CLIENT_URL` = your frontend URL); frontend on Vercel/Netlify with `VITE_API_URL=https://<backend>/api`.
 
-## Testing checklist (run before submitting)
+## Testing checklist
 - [ ] Register, log in, wrong password shows an error
 - [ ] Customer gets a token; a second token is rejected (409)
 - [ ] Two customers get Q001, Q002; the people-ahead count and wait update
@@ -138,20 +136,51 @@ Automated: `backend/tests` covers token formatting, wait estimation and the dail
 - Integration tests against a live database are not included.
 
 ## Screenshots
-`<add screenshots: landing, customer ticket, admin dashboard>`
+
+**Landing page**
+![Landing page](docs/screenshots/landing.png)
+
+**Customer ticket**
+![Customer ticket](docs/screenshots/customer_ticket.png)
+
+**User profile**
+![User profile](docs/screenshots/user_profile.png)
 
 ## AI development experience – Code0
 
-> **Fill this section in truthfully from your own sessions with the Code0 VS Code extension.** The evaluators ask what you asked, what you verified yourself and what you changed, so write only what really happened. Use this format for 3–5 entries:
+I used the Code0 VS Code extension while building and testing QueueLess. Three activities are documented below.
 
-### 1. <Activity, e.g. "Designing the atomic token counter">
-- **Prompt / what I asked Code0:** …
-- **How it helped:** …
-- **What I verified independently:** (e.g. read the MongoDB `$inc` docs, tested with parallel requests)
-- **Outcome:** …
+### 1. Writing unit tests
+- **What I asked Code0:** to write unit tests for the token formatting, wait estimation and daily date rollover utilities.
+- **How it helped:** it generated the test cases for those three utilities.
+- **What I verified independently:** I ran `npm test` myself and checked that the tests pass.
+- **Outcome:** `backend/tests` covers token formatting, wait estimation and date rollover.
 
-### 2. <Activity>
-…(repeat for 3–5 activities: e.g. reviewing the auth middleware, debugging the polling hook, writing unit tests, drafting error-handling, refactoring controllers)
+![Prompt](docs/screenshots/code0-1-tests-prompt.png)
+![Wait estimation tests](docs/screenshots/code0-1-tests-estimatewait.png)
+![Date rollover tests](docs/screenshots/code0-1-tests-daterollover.png)
+![How to run](docs/screenshots/code0-1-tests-howtorun.png)
+![Test run](docs/screenshots/code0-1-tests-verify.png)
+
+### 2. Debugging error handling
+- **What I asked Code0:** to review the error handling of the ticket and admin endpoints.
+- **How it helped:** it found a TypeError in the cancel flow and a 404 case in complete.
+- **What I verified independently:** I reproduced both errors and checked the fixed responses.
+- **Outcome:** the endpoints return proper error responses instead of crashing.
+
+![Prompt](docs/screenshots/code0-2-errors-prompt.png)
+![Cancel TypeError](docs/screenshots/code0-2-errors-cancel-typeerror.png)
+![Complete 404](docs/screenshots/code0-2-errors-complete-404.png)
+![Summary](docs/screenshots/code0-2-errors-summary.png)
+
+### 3. Reviewing the polling hook
+- **What I asked Code0:** "Review this polling hook for memory leaks, stale state, or requests continuing after the component unmounts or the tab is hidden."
+- **How it helped:** it read `usePolling.js` and pointed out that in-flight fetches are not aborted and state could update after unmount. It suggested a `mounted` ref, guards in the refresh and interval callback, and clearing the interval in cleanup.
+- **Outcome:** I applied the guards to the `usePolling` hook.
+
+![Prompt](docs/screenshots/code0-3-polling-prompt.png)
+![Key changes](docs/screenshots/code0-3-polling-keychanges.png)
+![Fix](docs/screenshots/code0-3-polling-fix.png)
 
 ## License
 MIT
